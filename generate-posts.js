@@ -175,6 +175,7 @@ function getCategorySlug(tag) {
     if (tag.includes("Sözleşmeler")) return "sozlesmeler";
     if (tag.includes("Yabancilar")) return "yabancilar";
     if (tag.includes("İcra")) return "icra";
+    if (tag.includes("İdare")) return "idare";
     return "genel";
 }
 
@@ -195,6 +196,7 @@ function updateMakalelerPage(posts) {
         "sozlesmeler": 0,
         "yabancilar": 0,
         "icra": 0,
+        "idare": 0,
         "genel": 0 
     };
 
@@ -245,6 +247,7 @@ function updateMakalelerPage(posts) {
     htmlContent = htmlContent.replace(/<span id="count-sozlesmeler">\(\d+\)<\/span>/, `<span id="count-sozlesmeler">(${counts["sozlesmeler"]})</span>`);
     htmlContent = htmlContent.replace(/<span id="count-yabancilar">\(\d+\)<\/span>/, `<span id="count-yabancilar">(${counts["yabancilar"]})</span>`);
     htmlContent = htmlContent.replace(/<span id="count-icra">\(\d+\)<\/span>/, `<span id="count-icra">(${counts["icra"]})</span>`);
+    htmlContent = htmlContent.replace(/<span id="count-idare">\(\d+\)<\/span>/, `<span id="count-idare">(${counts["idare"]})</span>`);
     htmlContent = htmlContent.replace(/<span id="count-genel">\(\d+\)<\/span>/, `<span id="count-genel">(${counts["genel"]})</span>`);
 
     fs.writeFileSync(makalelerHtmlPath, htmlContent);
