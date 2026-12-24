@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const matter = require('gray-matter');
 const { marked } = require('marked');
+const SITE_URL = "https://www.anilguzel.av.tr";
 
 marked.setOptions({
     gfm: true,
@@ -79,6 +80,8 @@ function generatePosts() {
 
         const slug = file.replace(/\.md$/, '');
         const outputFilePath = path.join(outputDirectory, `${slug}.html`);
+        const canonicalUrl = buildCanonicalUrl(`${slug}.html`);
+        const canonicalTag = `<link rel="canonical" href="${canonicalUrl}">`;
 
         const formattedDate = data.date ? new Date(data.date).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
         const tag = data.tag || 'Genel';
@@ -89,6 +92,12 @@ function generatePosts() {
             .replace(/{{TAG}}/g, tag)
             .replace(/{{DATE}}/g, formattedDate)
             .replace(/{{CONTENT}}/g, htmlContent);
+
+        if (finalHtml.includes('{{CANONICAL_URL}}')) {
+            finalHtml = finalHtml.replace(/{{CANONICAL_URL}}/g, canonicalUrl);
+        } else if (!/rel=["']canonical["']/i.test(finalHtml) && /<\/head>/i.test(finalHtml)) {
+            finalHtml = finalHtml.replace(/<\/head>/i, `    ${canonicalTag}\n</head>`);
+        }
 
         fs.writeFileSync(outputFilePath, finalHtml);
         console.log(`Oluşturuldu: makaleler/${slug}.html`);
@@ -256,25 +265,47 @@ function updateMakalelerPage(posts) {
 
 function updateSitemap(posts) {
     const staticPages = [
-        { loc: `${baseUrl}/`, changefreq: 'weekly', priority: '1.0' },
-        { loc: `${baseUrl}/kurumsal.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/hizmetler.html`, changefreq: 'monthly', priority: '0.9' },
-        { loc: `${baseUrl}/makaleler.html`, changefreq: 'weekly', priority: '0.8' },
-        { loc: `${baseUrl}/iletisim.html`, changefreq: 'monthly', priority: '0.7' },
-        { loc: `${baseUrl}/kvkk.html`, changefreq: 'yearly', priority: '0.3' },
-        { loc: `${baseUrl}/cerez-politikasi.html`, changefreq: 'yearly', priority: '0.3' },
-        { loc: `${baseUrl}/expertise/antalya-bosanma-avukati.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-ceza-avukati.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-gayrimenkul-avukati.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-icra-avukati.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-idare-hukuku-avukati.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-is-hukuku-avukati.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-miras-avukati.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-sirketler-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-sozlesme-avukati.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-ticaret-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/antalya-yabancilar-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
-        { loc: `${baseUrl}/expertise/muratpasa-avukat.html`, changefreq: 'monthly', priority: '0.8' }
+        // Kök dizin (TR)
+        { loc: `${SITE_URL}/`, changefreq: 'weekly', priority: '1.0' },
+        { loc: `${SITE_URL}/kurumsal.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/hizmetler.html`, changefreq: 'monthly', priority: '0.9' },
+        { loc: `${SITE_URL}/hukuki-surecler-ve-bilgilendirme.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/makaleler.html`, changefreq: 'weekly', priority: '0.8' },
+        { loc: `${SITE_URL}/iletisim.html`, changefreq: 'monthly', priority: '0.7' },
+        { loc: `${SITE_URL}/kvkk.html`, changefreq: 'yearly', priority: '0.3' },
+        { loc: `${SITE_URL}/cerez-politikasi.html`, changefreq: 'yearly', priority: '0.3' },
+
+        // Alanlar (TR)
+        { loc: `${SITE_URL}/alanlar/aile-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/borclar-ve-tazminat-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/ceza-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/gayrimenkul-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/icra-ve-iflas-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/idare-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/is-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/miras-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/sirketler-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/sozlesmeler-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/ticaret-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/alanlar/yabancilar-hukuku.html`, changefreq: 'monthly', priority: '0.8' },
+
+        // İngilizce (EN)
+        { loc: `${SITE_URL}/en/`, changefreq: 'weekly', priority: '0.9' },
+        { loc: `${SITE_URL}/en/about.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/services.html`, changefreq: 'monthly', priority: '0.9' },
+        { loc: `${SITE_URL}/en/contact.html`, changefreq: 'monthly', priority: '0.7' },
+        { loc: `${SITE_URL}/en/administrative-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/commercial-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/contract-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/corporate-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/criminal-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/enforcement-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/family-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/foreigners-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/inheritance-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/labour-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/obligations-law.html`, changefreq: 'monthly', priority: '0.8' },
+        { loc: `${SITE_URL}/en/real-estate-law.html`, changefreq: 'monthly', priority: '0.8' }
     ];
 
     let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
@@ -289,7 +320,7 @@ function updateSitemap(posts) {
 
     posts.forEach(post => {
         xml += `  <url>\n`;
-        xml += `    <loc>${baseUrl}/${post.url}</loc>\n`;
+        xml += `    <loc>${SITE_URL}/${post.url}</loc>\n`;
         xml += `    <changefreq>monthly</changefreq>\n`;
         xml += `    <priority>0.6</priority>\n`;
         xml += `  </url>\n`;
@@ -299,6 +330,13 @@ function updateSitemap(posts) {
 
     fs.writeFileSync(sitemapPath, xml);
     console.log('sitemap.xml başarıyla güncellendi.');
+}
+
+// link=canonical basma
+
+function buildCanonicalUrl(outputFileName) {
+  const cleanName = String(outputFileName).replace(/^\/+/, "");
+  return `${SITE_URL}/makaleler/${cleanName}`;
 }
 
 generatePosts();
