@@ -3525,13 +3525,13 @@ html {
     user-select: none;
 }
 
-.contact-form .checkbox-group label a {
+.contact-form .checkbox-group label, .form-desc a {
     color: #4A5D4E;
     text-decoration: underline;
     font-weight: 500;
 }
 
-.contact-form .checkbox-group label a:hover {
+.contact-form .checkbox-group label, .form-desc a:hover {
     color: #2b352e;
 }
 
