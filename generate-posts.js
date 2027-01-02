@@ -19,6 +19,14 @@ const sitemapPath = path.join(__dirname, 'sitemap.xml');
 
 const baseUrl = 'https://anilguzel.av.tr';
 
+function escapeHtmlAttribute(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+}
+
 function generatePosts() {
     if (!fs.existsSync(postsDirectory)) {
         console.log('_posts klasörü bulunamadı!');
@@ -88,7 +96,7 @@ function generatePosts() {
 
         let finalHtml = template
             .replace(/{{TITLE}}/g, data.title || 'Makale')
-            .replace(/{{DESCRIPTION}}/g, data.description || '')
+            .replace(/{{DESCRIPTION}}/g, escapeHtmlAttribute(data.description || ''))
             .replace(/{{TAG}}/g, tag)
             .replace(/{{DATE}}/g, formattedDate)
             .replace(/{{CONTENT}}/g, htmlContent);

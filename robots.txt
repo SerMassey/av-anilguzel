@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anilguzel.av.tr/sitemap.xml
+Sitemap: https://www.anilguzel.av.tr/sitemap.xml
